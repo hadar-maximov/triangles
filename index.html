@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="he">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>חפיפת משולשים – לומדים למבחן</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Heebo',-apple-system,sans-serif;direction:rtl;background:#F7F4EF;color:#1C1917;line-height:1.5;}
+.header{background:linear-gradient(135deg,#1C1917,#292524);padding:22px 20px;text-align:center;}
+.header h1{color:#FAFAF9;font-size:22px;font-weight:900;margin-bottom:4px;}
+.header p{color:#A8A29E;font-size:13px;}
+.tab-bar{background:#fff;border-bottom:1px solid #E7E5E4;display:flex;overflow-x:auto;position:sticky;top:0;z-index:100;scrollbar-width:none;}
+.tab-bar::-webkit-scrollbar{display:none;}
+.tab{flex-shrink:0;background:none;border:none;padding:12px 16px;font-size:13px;font-weight:700;cursor:pointer;color:#A8A29E;border-bottom:3px solid transparent;font-family:inherit;white-space:nowrap;}
+.tab.on{color:#DC2626;border-bottom-color:#DC2626;}
+.content{max-width:640px;margin:0 auto;padding:18px 14px 48px;}
+.sec{display:none;}.sec.on{display:block;}
+.card{background:#fff;border:1px solid #E7E5E4;border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.05);}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+@media(max-width:420px){.g2{grid-template-columns:1fr;}}
+.sh{font-size:15px;font-weight:900;color:#1C1917;margin:20px 0 12px;padding-right:10px;border-right:4px solid #DC2626;}
+.rname{font-size:14px;font-weight:900;color:#2563EB;margin-bottom:2px;}
+.rdesc{font-size:11.5px;color:#78716C;margin-bottom:8px;line-height:1.5;}
+.intro{font-size:13px;color:#78716C;margin-bottom:16px;line-height:1.6;}
+.note{background:#FFF7ED;border:1px solid #FED7AA;border-radius:10px;padding:11px 14px;font-size:13px;color:#78350F;margin-bottom:14px;}
+.qcard{background:#fff;border:1px solid #E7E5E4;border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.06);}
+.qnum{font-size:11px;font-weight:900;color:#DC2626;margin-bottom:8px;letter-spacing:.5px;}
+.diff{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;margin-right:6px;}
+.d-e{background:#D1FAE5;color:#065F46;}
+.d-m{background:#FEF3C7;color:#92400E;}
+.d-h{background:#FEE2E2;color:#991B1B;}
+.qtitle{font-size:15px;font-weight:700;margin-bottom:4px;}
+.qtext{font-size:14px;line-height:1.8;white-space:pre-wrap;margin-bottom:12px;}
+.gp-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+@media(max-width:420px){.gp-grid{grid-template-columns:1fr;}}
+.gp-given{padding:8px 12px;border-radius:8px;font-size:13px;line-height:1.6;background:#EFF6FF;border-right:3px solid #2563EB;color:#1E40AF;}
+.gp-prove{padding:8px 12px;border-radius:8px;font-size:13px;line-height:1.6;background:#F5F3FF;border-right:3px solid #7C3AED;color:#4C1D95;}
+.choices{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+.cbtn{background:#F5F5F4;border:1.5px solid #D4D4D4;border-radius:10px;padding:8px 16px;font-size:13.5px;font-weight:700;cursor:pointer;color:#1C1917;font-family:inherit;transition:all .15s;}
+.cbtn:hover{background:#E7E5E4;}
+.cbtn.sel{border:2px solid #DC2626;background:#FEE2E2;color:#991B1B;}
+.cbtn.ok{background:#D1FAE5;border-color:#6EE7B7;color:#065F46;pointer-events:none;}
+.cbtn.no{background:#FEE2E2;border-color:#FCA5A5;color:#991B1B;pointer-events:none;}
+.btn-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:0;}
+.btn-chk{background:#DC2626;color:#fff;border:none;border-radius:10px;padding:9px 22px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;}
+.btn-hint{background:none;border:1px dashed #D97706;color:#D97706;border-radius:10px;padding:8px 14px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;}
+.btn-show{background:none;border:1px solid #D4D4D4;color:#78716C;border-radius:8px;padding:7px 14px;font-size:12px;cursor:pointer;font-family:inherit;}
+.fb{padding:10px 14px;border-radius:10px;margin-top:10px;font-size:14px;font-weight:700;}
+.fb.ok{background:#F0FDF4;border:1px solid #86EFAC;color:#166534;}
+.fb.no{background:#FFF1F2;border:1px solid #FDA4AF;color:#9F1239;}
+.hint{background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;padding:8px 12px;margin-top:6px;font-size:13px;color:#92400E;line-height:1.5;}
+.step{display:flex;gap:10px;align-items:flex-start;padding:7px 12px;border-radius:8px;background:#F9F8F7;margin-bottom:5px;font-size:13px;border-right:3px solid #E7E5E4;}
+.step.fin{background:#D1FAE5;border-right-color:#059669;}
+.sn{font-weight:900;color:#2563EB;min-width:20px;flex-shrink:0;}
+.sc{flex:1;color:#1C1917;font-weight:500;}
+.sr{font-size:12px;color:#78716C;flex-shrink:0;padding-right:8px;border-right:1px solid #E7E5E4;}
+.dbox{border:1px solid #E7E5E4;border-radius:10px;overflow:hidden;margin-bottom:14px;background:#F8FAFF;}
+.adv-layout{display:flex;gap:14px;align-items:flex-start;margin-bottom:12px;}
+.adv-diag{flex-shrink:0;width:160px;border:1px solid #E7E5E4;border-radius:10px;overflow:hidden;background:#F8FAFF;}
+@media(max-width:400px){.adv-layout{flex-direction:column;}.adv-diag{width:100%;}}
+.adv-text{flex:1;}
+.adv-q{font-size:14px;line-height:1.8;white-space:pre-wrap;margin-bottom:10px;color:#1C1917;}
+.num-inp{padding:7px 10px;border:1.5px solid #D4D4D4;border-radius:8px;font-size:15px;font-family:inherit;text-align:center;width:90px;outline:none;}
+.num-inp:focus{border-color:#2563EB;}
+svg{display:block;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🔷 חפיפת משולשים</h1>
+  <p>כל הכלים – כללים, זוויות, שווה-שוקיים ותרגול עם ציורים</p>
+</div>
+
+<div class="tab-bar">
+  <button class="tab on" onclick="go('rules',this)">📐 כללי חפיפה</button>
+  <button class="tab" onclick="go('angles',this)">↕ זוויות שוות</button>
+  <button class="tab" onclick="go('iso',this)">🔺 שווה-שוקיים</button>
+  <button class="tab" onclick="go('practice',this)">✏️ תרגול בסיסי</button>
+  <button class="tab" onclick="go('advanced',this)">🧮 תרגול מתקדם</button>
+</div>
+
+<div class="content">
+
+  <div class="sec on" id="sec-rules">
+    <p class="intro">אדום = משולש ראשון, כחול = שני. הסימנים מראים בדיוק מה שווה למה.</p>
+    <div class="g2" id="rules-grid"></div>
+    <div class="note">⚠️ <strong>סדר חשוב:</strong> ΔABC ≅ ΔDEF פירושו בדיוק A↔D, B↔E, C↔F. חייבים לכתוב בסדר הנכון!</div>
+  </div>
+
+  <div class="sec" id="sec-angles">
+    <p class="intro">בכל הוכחה מחפשים זוויות שוות ללא מדידה. הדפוסים האלה עוזרים לזהות אותן.</p>
+    <div class="g2" id="angles-grid"></div>
+    <div class="note">💡 <strong>איך לבחור:</strong> אם יש קווים מקבילים → Z או F. אם יש קווים שנחתכים → X. אם זווית על ישר אחד → 180°.</div>
+  </div>
+
+  <div class="sec" id="sec-iso">
+    <div class="card">
+      <div class="rname" style="margin-bottom:8px;">משולש שווה-שוקיים – המשפט</div>
+      <div id="iso-diag"></div>
+      <div style="margin-top:12px;">
+        <div style="padding:7px 12px;border-right:3px solid #D97706;margin-bottom:6px;font-size:13px;">AB = AC (שתי שוקיים שוות)</div>
+        <div style="padding:7px 12px;border-right:3px solid #DC2626;margin-bottom:6px;font-size:13px;">↓ לכן: ∠B = ∠C (זוויות הבסיס שוות)</div>
+        <div style="padding:7px 12px;border-right:3px solid #059669;font-size:13px;">והפוך גם נכון: ∠B = ∠C → AB = AC</div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-size:14px;font-weight:700;margin-bottom:10px;">📝 דוגמה מהמבחן – שאלה 11</div>
+      <div id="iso-proof-diag"></div>
+      <p style="font-size:13px;color:#78716C;margin:10px 0;">נתון: ΔABC שווה-שוקיים (CA=CB), P על AB כך ש-BC=PC. הוכיחו: ∠A = ∠PCB</p>
+      <div id="proof-steps"></div>
+    </div>
+  </div>
+
+  <div class="sec" id="sec-practice">
+    <p class="intro">שאלות ברמת המבחן – תסתכל על הציור, ענה, ובקש רמזים כשצריך!</p>
+    <div id="practice-qs"></div>
+  </div>
+
+  <div class="sec" id="sec-advanced">
+    <p class="intro">פיתגורס, שטח משולש, גדלי זוויות – בסגנון שאלות המבחן. לכל שאלה יש ציור!</p>
+    <div id="advanced-qs"></div>
+  </div>
+
+</div>
+
+<script>
+/* ── COLORS ── */
+const CR='#DC2626', CB='#2563EB', CG='#059669', CO='#D97706', CP='#7C3AED';
+const CGRAY='#6B7280', CLGRAY='#9CA3AF';
+
+/* ── SVG HELPERS ── */
+function sw(inner,w=230,h=118){
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" xmlns="http://www.w3.org/2000/svg" style="display:block;">${inner}</svg>`;
+}
+function pg(pts,fill,stroke,sw=2.2){
+  return `<polygon points="${pts.map(([x,y])=>`${x.toFixed(1)},${y.toFixed(1)}`).join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+}
+function seg(x1,y1,x2,y2,col,sw=2,dash=''){
+  return `<line x1="${(+x1).toFixed(1)}" y1="${(+y1).toFixed(1)}" x2="${(+x2).toFixed(1)}" y2="${(+y2).toFixed(1)}" stroke="${col}" stroke-width="${sw}"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+}
+function tk(p1,p2,n,col){
+  const mx=(p1[0]+p2[0])/2,my=(p1[1]+p2[1])/2;
+  const dx=p2[0]-p1[0],dy=p2[1]-p1[1],L=Math.hypot(dx,dy);
+  const px=-dy/L*5.5,py=dx/L*5.5;
+  let s='';
+  for(let i=0;i<n;i++){
+    const off=(i-(n-1)/2)*4.5,ox=dx/L*off,oy=dy/L*off;
+    s+=`<line x1="${(mx-px+ox).toFixed(1)}" y1="${(my-py+oy).toFixed(1)}" x2="${(mx+px+ox).toFixed(1)}" y2="${(my+py+oy).toFixed(1)}" stroke="${col}" stroke-width="2.2" stroke-linecap="round"/>`;
+  }
+  return s;
+}
+function ac(v,p1,p2,r,col,n=1){
+  let s='';
+  for(let i=0;i<n;i++){
+    const ri=r+i*5,a1=Math.atan2(p1[1]-v[1],p1[0]-v[0]),a2=Math.atan2(p2[1]-v[1],p2[0]-v[0]);
+    const sx=v[0]+ri*Math.cos(a1),sy=v[1]+ri*Math.sin(a1),ex=v[0]+ri*Math.cos(a2),ey=v[1]+ri*Math.sin(a2);
+    let da=a2-a1;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;
+    s+=`<path d="M${sx.toFixed(1)},${sy.toFixed(1)} A${ri},${ri} 0 0 ${da>0?1:0} ${ex.toFixed(1)},${ey.toFixed(1)}" fill="none" stroke="${col}" stroke-width="2"/>`;
+  }
+  return s;
+}
+function rbox(v,p1,p2,sz,col){
+  const d1x=p1[0]-v[0],d1y=p1[1]-v[1],L1=Math.hypot(d1x,d1y);
+  const d2x=p2[0]-v[0],d2y=p2[1]-v[1],L2=Math.hypot(d2x,d2y);
+  const ux=d1x/L1*sz,uy=d1y/L1*sz,wx=d2x/L2*sz,wy=d2y/L2*sz;
+  return `<polyline points="${(v[0]+ux).toFixed(1)},${(v[1]+uy).toFixed(1)} ${(v[0]+ux+wx).toFixed(1)},${(v[1]+uy+wy).toFixed(1)} ${(v[0]+wx).toFixed(1)},${(v[1]+wy).toFixed(1)}" fill="none" stroke="${col}" stroke-width="1.6"/>`;
+}
+function vt(x,y,t,col='#888',sz=11.5){
+  return `<text x="${x}" y="${y}" font-size="${sz}" font-weight="700" fill="${col}" font-family="Heebo,sans-serif" text-anchor="middle" dominant-baseline="central">${t}</text>`;
+}
+function cgn(x=115,y=60){return `<text x="${x}" y="${y}" font-size="19" fill="${CLGRAY}" font-family="sans-serif" text-anchor="middle" dominant-baseline="central">≅</text>`;}
+
+/* ── STANDARD TRIANGLE VERTICES ── */
+const LA=[42,12],LB=[5,105],LC=[90,105];       // left std triangle
+const RA=[162,12],RB=[128,105],RC=[208,105];    // right std triangle
+const LRA=[8,12],LRB=[8,105],LRC=[90,105];     // left right-angle
+const RRA=[130,12],RRB=[130,105],RRC=[210,105]; // right right-angle
+
+function stdLabels(la,lb,lc,ra,rb,rc){
+  return vt(la[0],la[1]-11,'A',CR)+vt(lb[0]-13,lb[1]+11,'B',CGRAY)+vt(lc[0]+13,lc[1]+11,'C',CGRAY)+
+         vt(ra[0],ra[1]-11,'D',CB)+vt(rb[0]-13,rb[1]+11,'E',CGRAY)+vt(rc[0]+13,rc[1]+11,'F',CGRAY);
+}
+
+/* ── RULE DIAGRAMS ── */
+function ruleSVG(lfn,rfn,rt=false){
+  const la=rt?LRA:LA,lb=rt?LRB:LB,lc=rt?LRC:LC;
+  const ra=rt?RRA:RA,rb=rt?RRB:RB,rc=rt?RRC:RC;
+  let s=pg([la,lb,lc],CR+'18',CR)+pg([ra,rb,rc],CB+'18',CB)+cgn()+stdLabels(la,lb,lc,ra,rb,rc);
+  s+=lfn(la,lb,lc,CR)+rfn(ra,rb,rc,CB);
+  if(rt){s+=rbox(lb,la,lc,11,CR+'aa')+rbox(rb,ra,rc,11,CB+'aa');}
+  return sw(s);
+}
+
+const RULES=[
+  {label:'צ.צ.צ',full:'שלוש צלעות שוות',desc:'כל שלוש הצלעות של משולש אחד שוות לשלוש הצלעות של השני',
+   fn:(a,b,c,col)=>tk(a,b,1,col)+tk(b,c,2,col)+tk(a,c,3,col),rt:false},
+  {label:'צ.ז.צ',full:'שתי צלעות + זווית כלואה',desc:'שתי צלעות שוות, והזווית שנמצאת בין שתיהן שווה',
+   fn:(a,b,c,col)=>tk(a,b,1,col)+ac(b,a,c,18,col,1)+tk(b,c,2,col),rt:false},
+  {label:'ז.צ.ז',full:'שתי זוויות + צלע ביניהן',desc:'שתי זוויות שוות, והצלע שנמצאת בין שתיהן שווה',
+   fn:(a,b,c,col)=>ac(b,a,c,18,col,1)+tk(b,c,1,col)+ac(c,a,b,18,col,2),rt:false},
+  {label:'ז.ז.צ',full:'שתי זוויות + צלע לא-כלואה',desc:'שתי זוויות שוות, עוד צלע שווה – שאינה נמצאת בין שתי הזוויות',
+   fn:(a,b,c,col)=>ac(a,b,c,18,col,1)+ac(b,a,c,18,col,2)+tk(a,c,1,col),rt:false},
+  {label:'צ.ז.י',full:'ישר-זווית: יתר + צלע',desc:'רק במשולש ישר-זווית: היתר ועוד צלע אחת שוות',
+   fn:(a,b,c,col)=>tk(a,c,1,col)+tk(a,b,2,col),rt:true},
+];
+
+function buildRules(){
+  document.getElementById('rules-grid').innerHTML=RULES.map(r=>
+    `<div class="card"><div class="rname">${r.label} – ${r.full}</div><div class="rdesc">${r.desc}</div>${ruleSVG(r.fn,r.fn,r.rt)}</div>`
+  ).join('');
+}
+
+/* ── ANGLE THEOREMS ── */
+function buildAngles(){
+  const items=[
+    {title:'קודקודיות (X)',col:CO,bdr:'#F59E0B',
+     svg:sw(`<line x1="14" y1="14" x2="96" y2="76" stroke="${CGRAY}" stroke-width="2"/>
+       <line x1="96" y1="14" x2="14" y2="76" stroke="${CGRAY}" stroke-width="2"/>
+       <path d="M41,34 A15,15 0 0 1 54,26" fill="${CO}40" stroke="${CO}" stroke-width="1.8"/>
+       <path d="M69,56 A15,15 0 0 1 56,64" fill="${CO}40" stroke="${CO}" stroke-width="1.8"/>
+       ${vt(44,21,'α',CO,13)} ${vt(66,73,'α',CO,13)}`,110,90),
+     desc:'שני קווים נחתכים → הזוויות הנגדיות שוות'},
+    {title:'מתחלפות (Z)',col:CP,bdr:'#8B5CF6',
+     svg:sw(`<line x1="5" y1="30" x2="105" y2="30" stroke="${CLGRAY}" stroke-width="1.5" stroke-dasharray="5,3"/>
+       <line x1="5" y1="68" x2="105" y2="68" stroke="${CLGRAY}" stroke-width="1.5" stroke-dasharray="5,3"/>
+       <line x1="26" y1="10" x2="84" y2="90" stroke="${CGRAY}" stroke-width="2.2"/>
+       <path d="M38,30 A12,12 0 0 0 46,38" fill="${CP}40" stroke="${CP}" stroke-width="1.8"/>
+       <path d="M64,68 A12,12 0 0 0 72,60" fill="${CP}40" stroke="${CP}" stroke-width="1.8"/>
+       ${vt(33,27,'α',CP,13)} ${vt(77,74,'α',CP,13)}`,110,98),
+     desc:'קווים מקבילים + חוצה → זוויות ה-Z שוות'},
+    {title:'מתאימות (F)',col:CG,bdr:'#059669',
+     svg:sw(`<line x1="5" y1="30" x2="105" y2="30" stroke="${CLGRAY}" stroke-width="1.5" stroke-dasharray="5,3"/>
+       <line x1="5" y1="68" x2="105" y2="68" stroke="${CLGRAY}" stroke-width="1.5" stroke-dasharray="5,3"/>
+       <line x1="26" y1="10" x2="84" y2="90" stroke="${CGRAY}" stroke-width="2.2"/>
+       <path d="M38,30 A12,12 0 0 0 46,38" fill="${CG}50" stroke="${CG}" stroke-width="1.8"/>
+       <path d="M50,68 A12,12 0 0 0 58,76" fill="${CG}50" stroke="${CG}" stroke-width="1.8"/>
+       ${vt(33,27,'α',CG,13)} ${vt(45,82,'α',CG,13)}`,110,98),
+     desc:'קווים מקבילים + חוצה → זוויות ה-F שוות'},
+    {title:'צמודות → 180°',col:CR,bdr:'#DC2626',
+     svg:sw(`<line x1="5" y1="50" x2="105" y2="50" stroke="${CGRAY}" stroke-width="2.2"/>
+       <line x1="55" y1="50" x2="75" y2="12" stroke="${CGRAY}" stroke-width="2.2"/>
+       <path d="M34,50 A21,21 0 0 1 57,50" fill="${CR}35" stroke="${CR}" stroke-width="1.8"/>
+       <path d="M57,50 A14,14 0 0 1 65,32" fill="${CO}35" stroke="${CO}" stroke-width="1.8"/>
+       ${vt(37,42,'α',CR,13)} ${vt(68,42,'β',CO,13)}
+       ${vt(55,72,'α + β = 180°',CGRAY,12)}`,110,80),
+     desc:'שתי זוויות על ישר אחד – מסתכמות ל-180°'},
+  ];
+  document.getElementById('angles-grid').innerHTML=items.map(t=>
+    `<div class="card" style="border-right:3px solid ${t.bdr};">
+      <div style="font-size:13px;font-weight:700;color:${t.col};margin-bottom:8px;">${t.title}</div>
+      ${t.svg}
+      <div style="font-size:11.5px;color:#78716C;margin-top:6px;">${t.desc}</div>
+    </div>`
+  ).join('');
+}
+
+/* ── ISOSCELES ── */
+function buildIso(){
+  const A=[110,14],Bv=[18,108],Cv=[202,108];
+  let s=pg([A,Bv,Cv],CO+'18',CO);
+  s+=tk(A,Bv,2,CO)+tk(A,Cv,2,CO);
+  s+=ac(Bv,A,Cv,22,CR,1)+ac(Cv,A,Bv,22,CR,1);
+  s+=vt(A[0],A[1]-11,'A',CO,12)+vt(Bv[0]-14,Bv[1]+12,'B',CGRAY,12)+vt(Cv[0]+14,Cv[1]+12,'C',CGRAY,12);
+  s+=`<text x="110" y="128" font-size="11" fill="${CLGRAY}" font-family="Heebo,sans-serif" text-anchor="middle">כתום = צלעות שוות (AB=AC) | אדום = זוויות שוות (∠B=∠C)</text>`;
+  document.getElementById('iso-diag').innerHTML=sw(s,220,135);
+}
+
+function buildProof(){
+  const Cv=[35,22],A=[235,22],Bv=[135,168],Pt=[185,95];
+  let s=pg([Cv,A,Bv],CO+'18',CO);
+  s+=seg(Cv[0],Cv[1],Pt[0],Pt[1],CGRAY,2,'5,3');
+  s+=`<circle cx="${Pt[0]}" cy="${Pt[1]}" r="4.5" fill="${CP}"/>`;
+  s+=tk(Cv,A,2,CO)+tk(Cv,Bv,2,CO);
+  s+=tk(Bv,Cv,1,CG)+tk(Pt,Cv,1,CG);
+  s+=ac(A,Cv,Bv,20,CR,1)+ac(Bv,Cv,A,20,CR,1);
+  s+=vt(Cv[0],Cv[1]-12,'C',CO,12)+vt(A[0]+2,A[1]-12,'A',CO,12)+vt(Bv[0],Bv[1]+16,'B',CGRAY,12)+vt(Pt[0]+16,Pt[1]+4,'P',CP,12);
+  s+=`<text x="135" y="192" font-size="10.5" fill="${CLGRAY}" font-family="Heebo,sans-serif" text-anchor="middle">כתום: CA=CB | ירוק: BC=PC | אדום: הזוויות שמוכיחים שוות</text>`;
+  document.getElementById('iso-proof-diag').innerHTML=sw(s,270,200);
+  const steps=[
+    {t:'CA = CB',r:'נתון – ΔABC שווה-שוקיים',fin:false},
+    {t:'∠CAB = ∠CBA = β',r:'זוויות בסיס שוות במשו"ש',fin:false},
+    {t:'BC = PC',r:'נתון',fin:false},
+    {t:'ΔBCP שווה-שוקיים (BC=PC)',r:'שתי צלעות שוות',fin:false},
+    {t:'∠PBC = ∠PCB = β',r:'זוויות בסיס = ∠PBC = ∠CBA = β',fin:false},
+    {t:'✅ ∠A = ∠PCB = β',r:'שניהם שווים ל-β',fin:true},
+  ];
+  document.getElementById('proof-steps').innerHTML=steps.map((s,i)=>
+    `<div class="step${s.fin?' fin':''}">
+      <span class="sn">${i+1}</span>
+      <span class="sc" style="${s.fin?'color:#065F46;font-weight:700;':''}">${s.t}</span>
+      <span class="sr">${s.r}</span>
+    </div>`
+  ).join('');
+}
+
+/* ── PRACTICE SVGs ── */
+function svgSSS(){
+  let s=pg([LA,LB,LC],CR+'18',CR)+pg([RA,RB,RC],CB+'18',CB)+cgn()+stdLabels(LA,LB,LC,RA,RB,RC);
+  s+=tk(LA,LB,1,CR)+tk(LB,LC,2,CR)+tk(LA,LC,3,CR);
+  s+=tk(RA,RB,1,CB)+tk(RB,RC,2,CB)+tk(RA,RC,3,CB);
+  return sw(s);
+}
+function svgASA(){
+  let s=pg([LA,LB,LC],CR+'18',CR)+pg([RA,RB,RC],CB+'18',CB)+cgn()+stdLabels(LA,LB,LC,RA,RB,RC);
+  s+=ac(LB,LA,LC,18,CR,1)+tk(LB,LC,1,CR)+ac(LC,LA,LB,18,CR,2);
+  s+=ac(RB,RA,RC,18,CB,1)+tk(RB,RC,1,CB)+ac(RC,RA,RB,18,CB,2);
+  return sw(s);
+}
+function svgHL(){
+  let s=pg([LRA,LRB,LRC],CR+'18',CR)+pg([RRA,RRB,RRC],CB+'18',CB)+cgn()+stdLabels(LRA,LRB,LRC,RRA,RRB,RRC);
+  s+=rbox(LRB,LRA,LRC,11,CR+'aa')+rbox(RRB,RRA,RRC,11,CB+'aa');
+  s+=tk(LRA,LRC,1,CR)+tk(LRA,LRB,2,CR)+tk(RRA,RRC,1,CB)+tk(RRA,RRB,2,CB);
+  return sw(s);
+}
+function svgSAS(){
+  let s=pg([LA,LB,LC],CR+'18',CR)+pg([RA,RB,RC],CB+'18',CB)+cgn()+stdLabels(LA,LB,LC,RA,RB,RC);
+  s+=tk(LA,LB,1,CR)+ac(LB,LA,LC,18,CR,1)+tk(LB,LC,2,CR);
+  s+=tk(RA,RB,1,CB)+ac(RB,RA,RC,18,CB,1)+tk(RB,RC,2,CB);
+  return sw(s);
+}
+function svgAAS(){
+  let s=pg([LA,LB,LC],CR+'18',CR)+pg([RA,RB,RC],CB+'18',CB)+cgn()+stdLabels(LA,LB,LC,RA,RB,RC);
+  s+=ac(LA,LB,LC,18,CR,1)+ac(LB,LA,LC,18,CR,2)+tk(LA,LC,1,CR);
+  s+=ac(RA,RB,RC,18,CB,1)+ac(RB,RA,RC,18,CB,2)+tk(RA,RC,1,CB);
+  return sw(s);
+}
+
+// Q4: Intersecting lines – ΔAOB ≅ ΔCOD
+function svgVertical(){
+  // Line1: A–O–C  |  Line2: B–O–D
+  const Ov=[115,65],Av=[30,20],Cv=[200,110],Bv=[205,20],Dv=[25,110];
+  let s='';
+  s+=seg(Av[0],Av[1],Cv[0],Cv[1],CLGRAY,1.5);
+  s+=seg(Bv[0],Bv[1],Dv[0],Dv[1],CLGRAY,1.5);
+  s+=pg([Av,Ov,Bv],CR+'22',CR,2);
+  s+=pg([Cv,Ov,Dv],CB+'22',CB,2);
+  s+=tk(Av,Ov,1,CR)+tk(Cv,Ov,1,CB);
+  s+=tk(Bv,Ov,2,CR)+tk(Dv,Ov,2,CB);
+  s+=ac(Ov,Av,Bv,14,CO,1);
+  s+=ac(Ov,Cv,Dv,14,CO,1);
+  s+=vt(Av[0]-10,Av[1]-8,'A',CR,12)+vt(Bv[0]+10,Bv[1]-8,'B',CR,12);
+  s+=vt(Cv[0]+10,Cv[1]+10,'C',CB,12)+vt(Dv[0]-10,Dv[1]+10,'D',CB,12);
+  s+=vt(Ov[0]+14,Ov[1]-6,'O',CGRAY,11);
+  return sw(s,240,140);
+}
+
+// Q5: Parallelogram diagonal – ΔABC ≅ ΔCDA
+function svgParallelo(){
+  const Av=[30,32],Bv=[190,32],Cv=[210,112],Dv=[50,112];
+  let s='';
+  s+=pg([Av,Bv,Cv],CR+'18',CR,2);
+  s+=pg([Cv,Dv,Av],CB+'18',CB,2);
+  s+=seg(Av[0],Av[1],Cv[0],Cv[1],'#6B7280',2,'6,3');
+  s+=tk(Av,Bv,1,'#374151')+tk(Dv,Cv,1,'#374151');
+  const mAB=[(Av[0]+Bv[0])/2,(Av[1]+Bv[1])/2];
+  const mDC=[(Dv[0]+Cv[0])/2,(Dv[1]+Cv[1])/2];
+  const mkPar=(x,y)=>`<line x1="${x-8}" y1="${y-4}" x2="${x}" y2="${y+2}" stroke="${CO}" stroke-width="2.5" stroke-linecap="round"/><line x1="${x}" y1="${y+2}" x2="${x+8}" y2="${y-4}" stroke="${CO}" stroke-width="2.5" stroke-linecap="round"/>`;
+  s+=mkPar(mAB[0],mAB[1]-8)+mkPar(mDC[0],mDC[1]+8);
+  s+=ac(Av,Bv,Cv,20,CR,1);
+  s+=ac(Cv,Dv,Av,20,CB,1);
+  s+=vt(Av[0]-12,Av[1]-8,'A',CGRAY,12)+vt(Bv[0]+12,Bv[1]-8,'B',CGRAY,12);
+  s+=vt(Cv[0]+12,Cv[1]+10,'C',CGRAY,12)+vt(Dv[0]-12,Dv[1]+10,'D',CGRAY,12);
+  s+=`<text x="120" y="138" font-size="10.5" fill="${CLGRAY}" font-family="Heebo,sans-serif" text-anchor="middle">V-אדום=ΔABC, כחול=ΔCDA | סימן = מקביל</text>`;
+  return sw(s,240,148);
+}
+
+// Q6: Isosceles + median → ΔABM ≅ ΔACM → AM⊥BC
+function svgMedian(){
+  const Av=[120,15],Bv=[22,115],Cv=[218,115],Mv=[120,115];
+  let s=pg([Av,Bv,Mv],CR+'18',CR,2);   // ΔABM red
+  s+=pg([Av,Mv,Cv],CB+'18',CB,2);       // ΔAMC blue
+  s+=seg(Av[0],Av[1],Mv[0],Mv[1],CGRAY,1.8,'5,3');  // median AM
+  // AB=AC: 2 orange ticks (given - isosceles)
+  s+=tk(Av,Bv,2,CO)+tk(Av,Cv,2,CO);
+  // BM=MC: 1 tick each (given - M is midpoint)
+  s+=tk(Bv,Mv,1,'#374151')+tk(Mv,Cv,1,'#374151');
+  // AM shared side: small circle marker at midpoint of AM
+  const amMx=(Av[0]+Mv[0])/2, amMy=(Av[1]+Mv[1])/2;
+  s+=`<circle cx="${amMx}" cy="${amMy}" r="4" fill="none" stroke="${CP}" stroke-width="1.8"/>`;
+  s+=vt(Av[0],Av[1]-12,'A',CO,12)+vt(Bv[0]-14,Bv[1]+12,'B',CGRAY,12);
+  s+=vt(Cv[0]+14,Cv[1]+12,'C',CGRAY,12)+vt(Mv[0],Mv[1]+14,'M',CB,12);
+  s+=`<text x="120" y="140" font-size="10.5" fill="${CLGRAY}" font-family="Heebo,sans-serif" text-anchor="middle">כתום=AB=AC | שחור=BM=MC | סגול=AM משותף</text>`;
+  return sw(s,240,150);
+}
+
+// Q7: Test Q11 — isosceles + extra point
+function svgQ11(){
+  const Cv=[35,22],A=[235,22],Bv=[135,168],Pt=[185,95];
+  let s=pg([Cv,A,Bv],CO+'18',CO);
+  s+=seg(Cv[0],Cv[1],Pt[0],Pt[1],CGRAY,2,'5,3');
+  s+=`<circle cx="${Pt[0]}" cy="${Pt[1]}" r="4.5" fill="${CP}"/>`;
+  s+=tk(Cv,A,2,CO)+tk(Cv,Bv,2,CO);
+  s+=tk(Bv,Cv,1,CG)+tk(Pt,Cv,1,CG);
+  s+=vt(Cv[0]-2,Cv[1]-12,'C',CO,12)+vt(A[0]+2,A[1]-12,'A',CO,12);
+  s+=vt(Bv[0],Bv[1]+16,'B',CGRAY,12)+vt(Pt[0]+16,Pt[1]+4,'P',CP,12);
+  return sw(s,270,195);
+}
+
+// Q8: Angle bisector in isosceles → ΔABD ≅ ΔACD
+function svgAngBisect(){
+  const Av=[120,15],Bv=[22,115],Cv=[218,115],Dv=[120,115];
+  let s=pg([Av,Bv,Dv],CR+'18',CR,2)+pg([Av,Cv,Dv],CB+'18',CB,2);
+  s+=seg(Av[0],Av[1],Dv[0],Dv[1],CGRAY,1.8,'5,3');
+  s+=tk(Av,Bv,2,CR)+tk(Av,Cv,2,CB);
+  s+=ac(Av,Bv,Dv,20,CR,1);
+  s+=ac(Av,Dv,Cv,20,CB,1);
+  s+=vt(Av[0],Av[1]-12,'A',CGRAY,12)+vt(Bv[0]-14,Bv[1]+12,'B',CR,12);
+  s+=vt(Cv[0]+14,Cv[1]+12,'C',CB,12)+vt(Dv[0],Dv[1]+12,'D',CGRAY,12);
+  return sw(s,240,140);
+}
+
+// Q9: Two triangles sharing side BD (kite shape)
+function svgSharedSide(){
+  const Bv=[120,18],Dv=[120,115],Av=[28,68],Cv=[212,68];
+  let s='';
+  s+=pg([Av,Bv,Dv],CR+'18',CR,2);
+  s+=pg([Cv,Bv,Dv],CB+'18',CB,2);
+  // AB=CB: 1 tick (same neutral color = equal)
+  s+=tk(Av,Bv,1,'#374151')+tk(Cv,Bv,1,'#374151');
+  // AD=CD: 2 ticks
+  s+=tk(Av,Dv,2,'#374151')+tk(Cv,Dv,2,'#374151');
+  // BD shared side: 3 orange ticks on both triangles
+  s+=tk(Bv,Dv,3,CO)+tk(Dv,Bv,3,CO);
+  s+=vt(Bv[0],Bv[1]-12,'B',CGRAY,12)+vt(Dv[0],Dv[1]+14,'D',CGRAY,12);
+  s+=vt(Av[0]-14,Av[1],'A',CR,12)+vt(Cv[0]+14,Cv[1],'C',CB,12);
+  s+=`<text x="120" y="138" font-size="10.5" fill="${CLGRAY}" font-family="Heebo,sans-serif" text-anchor="middle">1 קו=AB=CB | 2 קווים=AD=CD | 3 קווים=BD משותף</text>`;
+  return sw(s,240,148);
+}
+
+/* ── QUESTION DATA ── */
+const OPTS=['צ.צ.צ','צ.ז.צ','ז.צ.ז','ז.ז.צ','צ.ז.י'];
+
+const QS=[
+  /* ─ identification ─ */
+  {type:'id',diff:'e',dlab:'קל',
+   svg:svgSAS,
+   q:'יש 2 צלעות שוות בכל משולש, ועוד זווית שווה.\nשימו לב היכן הזווית נמצאת – ואיזה כלל?',
+   opts:OPTS,ans:1,
+   hints:['ספרו: צלע–זווית–צלע','הזווית B נמצאת בין AB ל-BC','הזווית כלואה בין שתי הצלעות → צ.ז.צ']},
+  {type:'id',diff:'e',dlab:'קל',
+   svg:svgSSS,
+   q:'מסתכלים בסימנים על הצלעות.\nאיזה כלל חפיפה מתאים?',
+   opts:OPTS,ans:0,
+   hints:['ספרו כמה צלעות מסומנות...','AB=DE, BC=EF, AC=DF – שלוש צלעות שוות','3 צלעות שוות = צ.צ.צ']},
+  {type:'id',diff:'e',dlab:'קל',
+   svg:svgASA,
+   q:'הציור מראה זוויות מסומנות וצלע אחת.\nאיזה כלל חפיפה?',
+   opts:OPTS,ans:2,
+   hints:['יש 2 זוויות ועוד צלע','BC נמצאת בין זווית B לזווית C','הצלע בין שתי הזוויות → ז.צ.ז']},
+  {type:'id',diff:'e',dlab:'קל',
+   svg:svgHL,
+   q:'שני משולשים ישר-זווית עם סימנים על יתר ועל צלע.\nאיזה כלל?',
+   opts:OPTS,ans:4,
+   hints:['יש זווית ישרה – חפשו כלל ייחודי','מה המסומן? יתר (1 קו) + צלע (2 קווים)','יתר + צלע = צ.ז.י']},
+  {type:'id',diff:'m',dlab:'בינוני',
+   svg:svgAAS,
+   q:'שתי זוויות שוות בכל משולש, עוד צלע שווה.\nאיזה כלל?',
+   opts:OPTS,ans:3,
+   hints:['יש 2 זוויות ועוד צלע','הצלע AC – האם היא בין הזוויות ∠A ו-∠B?','AC מול זווית B, לא בין שתי הזוויות → ז.ז.צ']},
+  /* ─ proofs medium ─ */
+  {type:'proof',diff:'m',dlab:'בינוני',
+   svg:svgVertical,
+   title:'קווים נחתכים – הוכיחו חפיפה',
+   given:'שני קווים נחתכים בנקודה O\nAO = CO,   BO = DO',
+   prove:'ΔAOB ≅ ΔCOD',
+   hints:['רשמו מה ידוע: AO=CO ← צלע, BO=DO ← צלע – כבר 2 שוויונות!',
+          'חפשו עוד זוויות שוות. מה יש בנקודת החיתוך O?',
+          '∠AOB = ∠COD – זוויות קודקודיות!',
+          'AO=CO, ∠AOB=∠COD, BO=DO → שלושה שוויונות → כלל צ.ז.צ'],
+   sol:[{t:'AO = CO',r:'נתון',fin:false},
+        {t:'BO = DO',r:'נתון',fin:false},
+        {t:'∠AOB = ∠COD',r:'זוויות קודקודיות (קווים חוצים)',fin:false},
+        {t:'✅ ΔAOB ≅ ΔCOD',r:'לפי כלל צ.ז.צ (צלע–זווית–צלע)',fin:true}]},
+  {type:'proof',diff:'m',dlab:'בינוני',
+   svg:svgParallelo,
+   title:'מקבילית עם אלכסון – הוכיחו חפיפה',
+   given:'ABCD מקבילית: AB ∥ DC,  AB = DC\nאלכסון AC מחלק ל-2 משולשים',
+   prove:'ΔABC ≅ ΔCDA',
+   hints:['AB=DC נתון – צלע אחת שווה',
+          'AC הוא אלכסון משותף לשני המשולשים → AC = CA',
+          'AB ∥ DC עם חוצה AC → חפשו זוויות מתחלפות (Z)',
+          '∠BAC = ∠DCA (מתחלפות). יחד: AB=DC, ∠BAC=∠DCA, AC=CA → צ.ז.צ'],
+   sol:[{t:'AB = DC',r:'נתון (מקבילית)',fin:false},
+        {t:'AC = CA',r:'צלע משותפת',fin:false},
+        {t:'∠BAC = ∠DCA',r:'זוויות מתחלפות (AB ∥ DC, חוצה AC)',fin:false},
+        {t:'✅ ΔABC ≅ ΔCDA',r:'לפי כלל צ.ז.צ',fin:true}]},
+  {type:'proof',diff:'m',dlab:'בינוני',
+   svg:svgMedian,
+   title:'אמצע-בסיס בשווה-שוקיים',
+   given:'ΔABC שווה-שוקיים (AB = AC)\nM נקודת האמצע של BC',
+   prove:'ראשית ΔABM ≅ ΔACM,  ואז: AM ⊥ BC',
+   hints:['AB=AC נתון, BM=MC נתון – כבר 2 צלעות שוות!',
+          'מה עוד משותף לשני המשולשים? (הסתכלו על AM)',
+          'AM = AM – צלע משותפת! 3 צלעות שוות → צ.צ.צ',
+          'לאחר החפיפה: ∠AMB = ∠AMC. גם ∠AMB + ∠AMC = 180° → שניהם 90°'],
+   sol:[{t:'AB = AC',r:'נתון (שווה-שוקיים)',fin:false},
+        {t:'BM = MC',r:'נתון (M נקודת אמצע)',fin:false},
+        {t:'AM = AM',r:'צלע משותפת',fin:false},
+        {t:'ΔABM ≅ ΔACM',r:'לפי כלל צ.צ.צ',fin:false},
+        {t:'∠AMB = ∠AMC',r:'זוויות מתאימות במשולשים חופפים',fin:false},
+        {t:'∠AMB + ∠AMC = 180°',r:'זוויות צמודות על ישר BC',fin:false},
+        {t:'✅ ∠AMB = ∠AMC = 90°  →  AM ⊥ BC',r:'',fin:true}]},
+  {type:'proof',diff:'m',dlab:'בינוני',
+   svg:svgSharedSide,
+   title:'צלע משותפת + שתי צלעות שוות',
+   given:'AB = CB,   AD = CD\n(BD משותפת לשני המשולשים)',
+   prove:'ΔABD ≅ ΔCBD',
+   hints:['AB=CB נתון – צלע אחת','AD=CD נתון – צלע שנייה','מה עוד? BD = BD – צלע משותפת!','3 צלעות שוות → כלל ?'],
+   sol:[{t:'AB = CB',r:'נתון',fin:false},
+        {t:'AD = CD',r:'נתון',fin:false},
+        {t:'BD = BD',r:'צלע משותפת',fin:false},
+        {t:'✅ ΔABD ≅ ΔCBD',r:'לפי כלל צ.צ.צ',fin:true}]},
+  /* ─ hard ─ */
+  {type:'proof',diff:'h',dlab:'קשה – מהמבחן',
+   svg:svgQ11,
+   title:'שאלה 11 מהמבחן',
+   given:'ΔABC שווה-שוקיים (CA = CB)\nP על AB כך ש: BC = PC',
+   prove:'∠A = ∠PCB',
+   hints:['CA=CB → ΔABC שווה-שוקיים → מה זוויות הבסיס?',
+          '∠CAB = ∠CBA = β (נסמן β). זה מה שיודעים על ∠A',
+          'BC=PC → גם ΔBCP שווה-שוקיים! מה זוויות הבסיס שלו?',
+          '∠PBC = ∠PCB. אבל ∠PBC = ∠CBA = β',
+          '∴ ∠PCB = β, ∠A = β → ∠A = ∠PCB'],
+   sol:[{t:'CA = CB',r:'נתון – ΔABC שווה-שוקיים',fin:false},
+        {t:'∠CAB = ∠CBA = β',r:'זוויות בסיס שוות במשו"ש',fin:false},
+        {t:'BC = PC',r:'נתון',fin:false},
+        {t:'ΔBCP שווה-שוקיים',r:'BC = PC',fin:false},
+        {t:'∠PBC = ∠PCB = β',r:'זוויות בסיס, ∠PBC = ∠CBA = β',fin:false},
+        {t:'✅ ∠A = ∠PCB = β',r:'שניהם שווים ל-β',fin:true}]},
+  {type:'proof',diff:'h',dlab:'קשה',
+   svg:svgAngBisect,
+   title:'חוצה זווית בשווה-שוקיים',
+   given:'ΔABC שווה-שוקיים (AB = AC)\nAD חוצה את ∠A:  ∠BAD = ∠CAD',
+   prove:'ΔABD ≅ ΔACD',
+   hints:['AB=AC נתון – צלע אחת שווה','∠BAD = ∠CAD נתון – זווית שווה',
+          'מה עוד? AD = AD – צלע משותפת!',
+          'AB=AC, ∠BAD=∠CAD, AD=AD → שתי צלעות + זווית ביניהן → כלל ?'],
+   sol:[{t:'AB = AC',r:'נתון (שווה-שוקיים)',fin:false},
+        {t:'∠BAD = ∠CAD',r:'נתון (AD חוצה את ∠A)',fin:false},
+        {t:'AD = AD',r:'צלע משותפת',fin:false},
+        {t:'✅ ΔABD ≅ ΔACD',r:'לפי כלל צ.ז.צ (צלע–זווית–צלע)',fin:true}]},
+];
+
+/* ── PRACTICE STATE & BUILD ── */
+const ST=QS.map(()=>({ch:-1,hn:0,done:false}));
+
+function buildPractice(){
+  document.getElementById('practice-qs').innerHTML=QS.map((q,qi)=>{
+    const dc=q.diff==='e'?'d-e':q.diff==='m'?'d-m':'d-h';
+    if(q.type==='id'){
+      return `<div class="qcard" id="qc${qi}">
+        <div class="qnum">שאלה ${qi+1} <span class="diff ${dc}">${q.dlab}</span></div>
+        <div class="dbox" id="qs${qi}"></div>
+        <div class="qtext">${q.q}</div>
+        <div class="choices">${q.opts.map((o,oi)=>`<button class="cbtn" id="b${qi}_${oi}" onclick="pick(${qi},${oi})">${o}</button>`).join('')}</div>
+        <div class="btn-row">
+          <button class="btn-chk" onclick="chk(${qi})">בדוק ✓</button>
+          <button class="btn-hint" onclick="hint(${qi})">💡 רמז</button>
+        </div>
+        <div id="fb${qi}"></div><div id="hn${qi}"></div>
+      </div>`;
+    }else{
+      return `<div class="qcard" id="qc${qi}">
+        <div class="qnum">שאלה ${qi+1} <span class="diff ${dc}">${q.dlab}</span> – ${q.title}</div>
+        <div class="dbox" id="qs${qi}"></div>
+        <div class="gp-grid">
+          <div class="gp-given"><strong>נתון:</strong><br>${q.given.replace(/\n/g,'<br>')}</div>
+          <div class="gp-prove"><strong>הוכיחו:</strong><br>${q.prove}</div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-hint" onclick="hint(${qi})">💡 רמז (${q.hints.length})</button>
+          <button class="btn-show" onclick="toggleSol(${qi})">📋 פתרון מלא</button>
+        </div>
+        <div id="fb${qi}"></div><div id="hn${qi}"></div>
+        <div id="sol${qi}" style="display:none;margin-top:10px;"></div>
+      </div>`;
+    }
+  }).join('');
+  QS.forEach((q,qi)=>{document.getElementById(`qs${qi}`).innerHTML=q.svg();});
+}
+
+function pick(qi,oi){
+  if(ST[qi].done)return;
+  ST[qi].ch=oi;
+  QS[qi].opts.forEach((_,i)=>{
+    document.getElementById(`b${qi}_${i}`).className='cbtn'+(i===oi?' sel':'');
+  });
+}
+function chk(qi){
+  const q=QS[qi],s=ST[qi];
+  if(s.ch===-1)return;
+  s.done=true;
+  const ok=s.ch===q.ans;
+  QS[qi].opts.forEach((_,i)=>{
+    document.getElementById(`b${qi}_${i}`).className='cbtn'+(i===q.ans?' ok':i===s.ch?' no':'');
+  });
+  document.getElementById(`fb${qi}`).innerHTML=
+    `<div class="fb ${ok?'ok':'no'}">${ok?'🎉 נכון! '+q.opts[q.ans]:'❌ לא מדויק. התשובה: '+q.opts[q.ans]}</div>`;
+}
+function hint(qi){
+  const q=QS[qi],s=ST[qi];
+  if(s.hn>=q.hints.length)return;
+  document.getElementById(`hn${qi}`).innerHTML+=`<div class="hint">💡 ${q.hints[s.hn++]}</div>`;
+}
+function toggleSol(qi){
+  const q=QS[qi],el=document.getElementById(`sol${qi}`);
+  if(el.style.display==='none'){
+    el.style.display='block';
+    el.innerHTML=q.sol.map((st,i)=>
+      `<div class="step${st.fin?' fin':''}">
+        <span class="sn">${i+1}</span>
+        <span class="sc" style="${st.fin?'color:#065F46;font-weight:700;':''}">${st.t}</span>
+        ${st.r?`<span class="sr">${st.r}</span>`:''}
+      </div>`).join('');
+  }else{el.style.display='none';}
+}
+
+
+/* ══ ADVANCED QUESTIONS ══ */
+
+// ADV1 SVG: right triangle, legs 6 and 8, find hypotenuse
+function advSvg1(){
+  const B=[18,120],A=[18,20],C=[118,120];
+  let s='';
+  s+=pg([A,B,C],'#E0E7FF','#4F46E5',2.2);
+  s+=rbox(B,A,C,11,'#4F46E5aa');
+  // labels on sides
+  s+=`<text x="8" y="72" font-size="12" font-weight="700" fill="#4F46E5" font-family="Heebo,sans-serif" text-anchor="middle" dominant-baseline="central">6</text>`;
+  s+=`<text x="68" y="132" font-size="12" font-weight="700" fill="#4F46E5" font-family="Heebo,sans-serif" text-anchor="middle" dominant-baseline="central">8</text>`;
+  s+=`<text x="80" y="60" font-size="12" font-weight="700" fill="#DC2626" font-family="Heebo,sans-serif" text-anchor="middle" dominant-baseline="central">?</text>`;
+  s+=vt(A[0]-10,A[1],'A','#374151',11)+vt(B[0]-10,B[1]+8,'B','#374151',11)+vt(C[0]+10,C[1]+6,'C','#374151',11);
+  return sw(s,140,148);
+}
+
+// ADV2 SVG: triangle with known base and height, find area
+function advSvg2(){
+  const A=[20,120],B=[140,120],C=[90,20];
+  let s='';
+  s+=pg([A,B,C],'#D1FAE5','#059669',2.2);
+  // height line from C to base
+  const Hx=90,Hy=120;
+  s+=seg(C[0],C[1],Hx,Hy,'#6B7280',1.5,'4,3');
+  s+=rbox([Hx,Hy],C,[A[0],Hy],8,'#6B7280aa');
+  // base label
+  s+=`<text x="80" y="135" font-size="12" font-weight="700" fill="#059669" font-family="Heebo,sans-serif" text-anchor="middle">10</text>`;
+  // height label
+  s+=`<text x="100" y="72" font-size="12" font-weight="700" fill="#6B7280" font-family="Heebo,sans-serif" text-anchor="middle">7</text>`;
+  s+=vt(A[0]-10,A[1]+6,'A','#374151',11)+vt(B[0]+10,B[1]+6,'B','#374151',11)+vt(C[0],C[1]-12,'C','#374151',11);
+  return sw(s,160,148);
+}
+
+// ADV3 SVG: triangle with two known angles, find third
+function advSvg3(){
+  const A=[20,118],B=[160,118],C=[65,18];
+  let s='';
+  s+=pg([A,B,C],'#FEF3C7','#D97706',2.2);
+  s+=ac(A,B,C,22,'#DC2626',1);
+  s+=ac(B,A,C,22,'#2563EB',1);
+  s+=ac(C,A,B,20,'#059669',1);
+  s+=`<text x="22" y="94" font-size="12" font-weight="700" fill="#DC2626" font-family="Heebo,sans-serif" text-anchor="middle">50°</text>`;
+  s+=`<text x="138" y="94" font-size="12" font-weight="700" fill="#2563EB" font-family="Heebo,sans-serif" text-anchor="middle">65°</text>`;
+  s+=`<text x="75" y="34" font-size="13" font-weight="700" fill="#059669" font-family="Heebo,sans-serif" text-anchor="middle">?</text>`;
+  s+=vt(A[0]-10,A[1]+8,'A','#374151',11)+vt(B[0]+10,B[1]+8,'B','#374151',11)+vt(C[0],C[1]-12,'C','#374151',11);
+  return sw(s,180,140);
+}
+
+const AQS=[
+  {title:'פיתגורס – מצאו את היתר',
+   diff:'m',dlab:'בינוני',
+   svgFn:advSvg1,
+   q:'במשולש ABC ישר-זווית בB:\nAB = 6,  BC = 8\nמצאו את AC (היתר).',
+   type:'num',ans:10,
+   hints:['מזכירים: a²+b²=c²','6²+8²= 36+64 = 100','AC = √100 = ?'],
+   sol:[
+     {t:'AB² + BC² = AC²',r:'משפט פיתגורס'},
+     {t:'6² + 8² = 36 + 64 = 100',r:'חישוב'},
+     {t:'✅ AC = √100 = 10',r:'',fin:true}
+   ]},
+  {title:'שטח משולש',
+   diff:'m',dlab:'בינוני',
+   svgFn:advSvg2,
+   q:'בציור: בסיס AB = 10,\nגובה מ-C אל AB = 7.\nמצאו את שטח המשולש.',
+   type:'num',ans:35,
+   hints:['נוסחת השטח: ½ × בסיס × גובה','½ × 10 × 7 = ?','5 × 7 = ?'],
+   sol:[
+     {t:'שטח = ½ × בסיס × גובה',r:'נוסחה'},
+     {t:'שטח = ½ × 10 × 7',r:'הצבה'},
+     {t:'✅ שטח = 35',r:'יחידות רבועות',fin:true}
+   ]},
+  {title:'גדלי זוויות – סכום זוויות במשולש',
+   diff:'m',dlab:'בינוני',
+   svgFn:advSvg3,
+   q:'בציור: ∠A = 50°,  ∠B = 65°\nמצאו את ∠C.',
+   type:'num',ans:65,
+   hints:['סכום זוויות במשולש = 180°','∠A + ∠B + ∠C = 180°','50 + 65 + ∠C = 180°  →  ∠C = ?'],
+   sol:[
+     {t:'∠A + ∠B + ∠C = 180°',r:'סכום זוויות במשולש'},
+     {t:'50° + 65° + ∠C = 180°',r:'הצבה'},
+     {t:'∠C = 180° − 115° = 65°',r:''},
+     {t:'✅ ∠C = 65°',r:'',fin:true}
+   ]}
+];
+
+const AST=AQS.map(()=>({val:'',done:false,hn:0}));
+
+function buildAdvanced(){
+  document.getElementById('advanced-qs').innerHTML=AQS.map((q,qi)=>{
+    const dc=q.diff==='e'?'d-e':q.diff==='m'?'d-m':'d-h';
+    return `<div class="qcard" id="aqc${qi}">
+      <div class="qnum">שאלה ${qi+1} <span class="diff ${dc}">${q.dlab}</span> – ${q.title}</div>
+      <div class="adv-layout">
+        <div class="adv-diag" id="aqs${qi}"></div>
+        <div class="adv-text">
+          <div class="adv-q">${q.q}</div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+            <span style="font-size:14px;font-weight:700;">תשובה:</span>
+            <input class="num-inp" id="ainp${qi}" type="number" placeholder="..." oninput="AST[${qi}].val=this.value"/>
+          </div>
+          <div class="btn-row">
+            <button class="btn-chk" onclick="achk(${qi})">בדוק ✓</button>
+            <button class="btn-hint" onclick="ahint(${qi})">💡 רמז</button>
+            <button class="btn-show" onclick="atoggleSol(${qi})">📋 פתרון</button>
+          </div>
+          <div id="afb${qi}"></div>
+          <div id="ahn${qi}"></div>
+          <div id="asol${qi}" style="display:none;margin-top:10px;"></div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  AQS.forEach((q,qi)=>{document.getElementById(`aqs${qi}`).innerHTML=q.svgFn();});
+}
+
+function achk(qi){
+  const q=AQS[qi],s=AST[qi];
+  const v=parseFloat(document.getElementById(`ainp${qi}`).value);
+  if(isNaN(v))return;
+  s.done=true;
+  const ok=Math.abs(v-q.ans)<0.15;
+  document.getElementById(`afb${qi}`).innerHTML=
+    `<div class="fb ${ok?'ok':'no'}" style="margin-top:8px;">${ok?'🎉 נכון! התשובה: '+q.ans:'❌ לא מדויק. נסה שוב או לחץ על רמז.'}</div>`;
+}
+function ahint(qi){
+  const q=AQS[qi],s=AST[qi];
+  if(s.hn>=q.hints.length)return;
+  document.getElementById(`ahn${qi}`).innerHTML+=`<div class="hint">💡 ${q.hints[s.hn++]}</div>`;
+}
+function atoggleSol(qi){
+  const q=AQS[qi],el=document.getElementById(`asol${qi}`);
+  if(el.style.display==='none'){
+    el.style.display='block';
+    el.innerHTML=q.sol.map((st,i)=>
+      `<div class="step${st.fin?' fin':''}">
+        <span class="sn">${i+1}</span>
+        <span class="sc" style="${st.fin?'color:#065F46;font-weight:700;':''}">${st.t}</span>
+        ${st.r?`<span class="sr">${st.r}</span>`:''}
+      </div>`).join('');
+  }else{el.style.display='none';}
+}
+
+/* ── TAB SWITCH ── */
+function go(id,btn){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.getElementById('sec-'+id).classList.add('on');
+  btn.classList.add('on');
+}
+
+/* ── INIT ── */
+buildRules();
+buildAngles();
+buildIso();
+buildProof();
+buildPractice();
+buildAdvanced();
+</script>
+</body>
+</html>
